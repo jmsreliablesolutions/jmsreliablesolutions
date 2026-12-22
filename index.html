@@ -202,10 +202,10 @@ document.getElementById("quoteForm").addEventListener("submit",function(e){
   var btn=f.querySelector("button"),st=document.getElementById("formStatus");
   btn.disabled=true;btn.textContent="Sending...";st.textContent="";
   var ac=new AbortController();setTimeout(function(){ac.abort()},12000);
-  fetch("https://api.web3forms.com/submit",{signal:ac.signal,method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({access_key:"c7d869ad-202b-4412-8e62-4a60c0ba1160",name:f.name.value,phone:f.phone.value,message:f.details.value,subject:"New quote request from "+f.name.value,botcheck:f._honey.value})})
+  fetch("https://api.web3forms.com/submit",{signal:ac.signal,method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({access_key:"c7d869ad-202b-4412-8e62-4a60c0ba1160",name:f.name.value,phone:f.phone.value,message:f.details.value,subject:"New quote request from "+f.name.value})})
   .then(function(r){return r.json()})
-  .then(function(d){if(String(d.success)==="true"){f.reset();st.textContent="Thank you! Your request was sent. We will contact you soon."}else{throw new Error("fail")}})
-  .catch(function(){st.innerHTML="Sorry, that didn’t send. Please call <a href='tel:+19733039459'>(973) 303-9459</a> or email <a href='mailto:Jms.reliablesolutions@gmail.com'>Jms.reliablesolutions@gmail.com</a>."})
+  .then(function(d){if(String(d.success)==="true"){f.reset();st.textContent="Thank you! Your request was sent. We will contact you soon."}else{throw new Error(d.message||"fail")}})
+  .catch(function(e){var why=e&&e.message?" ("+e.message+").":"";st.innerHTML="Sorry, that didn’t send."+why+" Please call <a href='tel:+19733039459'>(973) 303-9459</a> or email <a href='mailto:Jms.reliablesolutions@gmail.com'>Jms.reliablesolutions@gmail.com</a>."})
   .finally(function(){btn.disabled=false;btn.textContent="Send quote request"});
 });
 </script>
