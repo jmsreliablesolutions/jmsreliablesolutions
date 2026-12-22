@@ -179,8 +179,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         <input id="p" name="phone" type="tel" autocomplete="tel">
         <label for="d">What do you need done?</label>
         <textarea id="d" name="details" required></textarea>
+        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button class="btn" type="submit">Send quote request</button>
-        <p class="note">This opens your email app with the message filled in.</p>
+        <p class="note" id="formStatus" role="status" aria-live="polite" style="font-size:16px;font-weight:500;color:var(--ink)"></p>
       </form>
     </div>
   </section>
@@ -198,7 +199,13 @@ document.getElementById("quoteForm").addEventListener("submit",function(e){
   e.preventDefault();
   var f=e.target;
   var body="Name: "+f.name.value+"\nPhone: "+f.phone.value+"\n\n"+f.details.value;
-  location.href="mailto:Jms.reliablesolutions@gmail.com?subject="+encodeURIComponent("Quote request")+"&body="+encodeURIComponent(body);
+  var btn=f.querySelector("button"),st=document.getElementById("formStatus");
+  btn.disabled=true;btn.textContent="Sending...";st.textContent="";
+  fetch("https://formsubmit.co/ajax/Jms.reliablesolutions@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({name:f.name.value,phone:f.phone.value,message:f.details.value,_subject:"New quote request from "+f.name.value,_honey:f._honey.value})})
+  .then(function(r){return r.json()})
+  .then(function(d){if(String(d.success)==="true"){f.reset();st.textContent="Thank you! Your request was sent. We will contact you soon."}else{throw new Error("fail")}})
+  .catch(function(){st.innerHTML="Sorry, that didn’t send. Please call <a href='tel:+19733039459'>(973) 303-9459</a> or email <a href='mailto:Jms.reliablesolutions@gmail.com'>Jms.reliablesolutions@gmail.com</a>."})
+  .finally(function(){btn.disabled=false;btn.textContent="Send quote request"});
 });
 </script>
 </body>
